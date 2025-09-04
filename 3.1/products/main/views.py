@@ -1,8 +1,11 @@
+from itertools import product
+
 from django.shortcuts import render
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework.views import APIView
-
+from django.http import Http404
+from main.models import Product
 from main.serializers import ReviewSerializer, ProductListSerializer, ProductDetailsSerializer
 
 
@@ -11,15 +14,21 @@ def products_list_view(request):
     """реализуйте получение всех товаров из БД
     реализуйте сериализацию полученных данных
     отдайте отсериализованные данные в Response"""
-    pass
-
+    products = Product.objects.all()
+    serializer = ProductListSerializer(products, many=True)
+    return Response(serializer.data)
 
 class ProductDetailsView(APIView):
     def get(self, request, product_id):
         """реализуйте получение товара по id, если его нет, то выдайте 404
         реализуйте сериализацию полученных данных
         отдайте отсериализованные данные в Response"""
-        pass
+        try:
+            product = Product.objects.get(pk=product_id)
+            serializer = ProductDetailsSerializer(product, many=False)
+            return Response(serializer.data)
+        except Product.DoesNotExist:
+            raise Http404('Product not found')
 
 
 # доп задание:
